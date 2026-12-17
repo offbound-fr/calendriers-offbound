@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendriers Offbound</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; }
+  body {
+    font: 500 13px/1.2 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    padding: 2px;
+  }
+  .titre { color: #8a8a8a; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin: 0 2px 8px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+  button {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; height: 32px; padding: 0 10px;
+    border: 1px solid rgba(255,255,255,.10); border-radius: 8px;
+    background: rgba(255,255,255,.05); color: #e8e8e8;
+    font: inherit; cursor: pointer; text-align: left;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  button:hover { background: #2322E0; border-color: #2322E0; color: #fff; }
+  button:active { transform: translateY(1px); }
+  button svg { flex: none; width: 14px; height: 14px; opacity: .65; }
+  button:hover svg { opacity: 1; }
+  button.ok { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+  .nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<p class="titre">Calendriers, clic = lien copié</p>
+<div class="grille" id="grille"></div>
+<script>
+  const CALENDRIERS = [
+    ["Lucas 1:1", "https://cal.com/offbound.fr/1-1-with-lucas"],
+    ["Lucas Onboarding", "https://cal.com/offbound.fr/call-onboarding-with-lucas"],
+    ["Valentin 1:1", "https://cal.com/offbound/1-1withvalentin"],
+    ["Howel 1:1", "https://cal.com/howel/1-1-with-howel"],
+    ["Alexis 1:1", "https://cal.com/alexis-ferreira/1-1-offbound"],
+    ["Gaspar 30 min", "https://cal.com/gaspar-correia-hzj5ub/30min"],
+  ];
+  const ICONE_COPIE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
+  const ICONE_OK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>';
+
+  function copier(texte) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(texte).catch(() => copierVieux(texte));
+    }
+    return Promise.resolve(copierVieux(texte));
+  }
+  function copierVieux(texte) {
+    const t = document.createElement("textarea");
+    t.value = texte; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    if (!ok) throw new Error("copie refusée");
+  }
+
+  const grille = document.getElementById("grille");
+  for (const [nom, url] of CALENDRIERS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.title = url;
+    b.innerHTML = `<span class="nom">${nom}</span>${ICONE_COPIE}`;
+    b.addEventListener("click", async () => {
+      try {
+        await copier(url);
+        b.classList.add("ok"); b.innerHTML = `<span class="nom">Copié</span>${ICONE_OK}`;
+      } catch (e) {
+        b.innerHTML = `<span class="nom">Copie bloquée</span>`;
+      }
+      setTimeout(() => { b.classList.remove("ok"); b.innerHTML = `<span class="nom">${nom}</span>${ICONE_COPIE}`; }, 1400);
+    });
+    grille.appendChild(b);
+  }
+</script>
+</body>
+</html>
